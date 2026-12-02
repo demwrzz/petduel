@@ -1,0 +1,37 @@
+{
+  "brand": "PetDuel",
+  "subtitle": "Adopt Me Games",
+  "color": "#00efa0",
+  "prefix": "!",
+  "joinRange": 0.10,
+  "taxPercent": 0,
+  "coinflipCountdownMs": 4000,
+  "jackpotCountdownMs": 30000,
+  "maxItems": 20,
+  "staffRoleNames": ["Owner", "Admin", "Staff", "Support"],
+  "_ids": "Filled in by !setup. The bot finds channels by these names otherwise.",
+  "channelNames": {
+    "coinflip": "🪙・coinflip",
+    "jackpot": "💣・jackpot",
+    "giveaways": "🎁・giveaways",
+    "deposit": "📥・deposit-withdraw",
+    "wins": "🏆・wins",
+    "logs": "📒・bot-logs"
+  },
+  "infoCategory": "PETDUEL",
+  "botName": "PetDuelBot",
+  "botJoinLink": "https://www.roblox.com/games",
+  "foodNote": "Add at least 6 food items to every deposit trade.",
+  "seedCatalog": [
+    { "name": "Shadow Dragon", "age": "normal", "fly": true, "ride": true, "value": 390000 },
+    { "name": "Shadow Dragon", "age": "neon", "fly": true, "ride": true, "value": 600000 },
+    { "name": "Frost Dragon", "age": "normal", "fly": true, "ride": true, "value": 250000 },
+    { "name": "Giraffe", "age": "normal", "fly": true, "ride": true, "value": 200000 },
+    { "name": "Owl", "age": "normal", "fly": true, "ride": true, "value": 120000 },
+    { "name": "Parrot", "age": "normal", "fly": true, "ride": true, "value": 95000 },
+    { "name": "Crow", "age": "normal", "fly": true, "ride": true, "value": 90000 },
+    { "name": "Evil Unicorn", "age": "normal", "fly": true, "ride": true, "value": 85000 },
+    { "name": "Bat Dragon", "age": "normal", "fly": true, "ride": true, "value": 300000 },
+    { "name": "Kangaroo", "age": "normal", "fly": true, "ride": true, "value": 45000 }
+  ]
+}
