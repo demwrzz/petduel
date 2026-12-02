@@ -411,7 +411,32 @@ client.on(Events.MessageCreate, async msg => {
   if (name === 'panel') { if (!staff) return; const which = (args[0] || '').toLowerCase(); if (!PANELS[which]) return msg.reply('Usage: `!panel coinflip|jackpot|giveaways|deposit`'); await msg.channel.send(await PANELS[which]()); msg.delete().catch(() => {}); return; }
   if (name === 'addpet') { if (!staff) return; const m = msg.content.match(/^\S+\s+"([^"]+)"\s+(\d+)(?:\s+(normal|neon|mega))?(?:\s+(f|r|fr|none))?/i); if (!m) return msg.reply('Usage: `!addpet "Shadow Dragon" 390000 neon fr`'); const pot = (m[4] || '').toLowerCase(); const c = { id: rid(8), name: m[1], value: Number(m[2]), age: (m[3] || 'normal').toLowerCase(), fly: pot === 'f' || pot === 'fr', ride: pot === 'r' || pot === 'fr', image: adoptImage(m[1]) }; data().catalog.push(c); markDirty(); return msg.reply({ embeds: [embed('Pet added', `${petLabel(c)} — ${fmt(c.value)} value`)] }); }
   if (name === 'give') { if (!staff) return; const target = msg.mentions.users.first(); const cm = msg.content.match(/"([^"]+)"/); if (!target || !cm) return msg.reply('Usage: `!give @user "Shadow Dragon"`'); const c = data().catalog.find(x => x.name.toLowerCase() === cm[1].toLowerCase()); if (!c) return msg.reply('Not in catalog.'); const u = store.user(target.id, target.username); u.inventory.push(newItem(c)); markDirty(); return msg.reply(`Gave ${c.name} to ${target}.`); }
-  if (name === 'help') return msg.reply({ embeds: [embed(`${BRAND} admin`, `\`${P}setup\` · \`${P}panel <kind>\` · \`${P}addpet "Name" value age fr\` · \`${P}give @user "Name"\``)] });
+  if (name === 'gizle' || name === 'goster' || name === 'hide' || name === 'show') {
+    if (!staff) return;
+    const hide = name === 'gizle' || name === 'hide';
+    const chans = data().settings.channels || {};
+    const ids = Object.values(chans);
+    /* include the category the channels live under */
+    const first = msg.guild.channels.cache.get(ids[0]);
+    if (first && first.parentId) ids.push(first.parentId);
+    if (!ids.length) return msg.reply('No PetDuel channels found. Run `' + P + 'setup` first.');
+    let n = 0, fail = 0;
+    const everyone = msg.guild.roles.everyone.id;
+    for (const [which, id] of [...Object.entries(chans), ['_cat', first && first.parentId]]) {
+      if (!id) continue;
+      const ch = msg.guild.channels.cache.get(id);
+      if (!ch) continue;
+      try {
+        /* the logs channel stays hidden either way */
+        const view = hide ? false : (which === 'logs' ? false : null);
+        await ch.permissionOverwrites.edit(everyone, { ViewChannel: view });
+        n++;
+      } catch { fail++; }
+    }
+    return msg.reply({ embeds: [embed(hide ? '🙈 Channels hidden' : '👁️ Channels visible', `${n} channel(s) ${hide ? 'hidden from' : 'shown to'} everyone${fail ? `, ${fail} failed (check my role/permissions)` : ''}.${hide ? `\nBring them back with \`${P}goster\`.` : ''}`)] });
+  }
+
+  if (name === 'help') return msg.reply({ embeds: [embed(`${BRAND} admin`, `\`${P}setup\` · \`${P}gizle\` / \`${P}goster\` · \`${P}panel <kind>\` · \`${P}addpet "Name" value age fr\` · \`${P}give @user "Name"\``)] });
 });
 
 /* ======================= START ======================= */
