@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Case Battles — For Fun</title>
+<style>
+  :root{
+    --bg:#0b0d1a; --bg2:#121530; --card:#171a38; --card2:#1d2146;
+    --line:#2a2f5e; --ink:#eef0ff; --mut:#9aa0d4; --pink:#ff5fb8; --pink2:#ff8fd0;
+    --gold:#ffd25f; --green:#3ad6a0; --red:#ff6b8a; --blue:#6aa6ff;
+    --c-common:#8a93c2; --c-rare:#4f8bff; --c-epic:#b06bff; --c-legend:#ffb13d; --c-mythic:#ff4f8b;
+    --r:16px; --shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:ui-rounded,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    background:
+      radial-gradient(1200px 700px at 80% -10%, rgba(255,95,184,.14), transparent 60%),
+      radial-gradient(900px 600px at 0% 110%, rgba(106,166,255,.12), transparent 55%),
+      var(--bg);
+    color:var(--ink); min-height:100vh; overflow-x:hidden;
+  }
+  a{color:inherit}
+  .wrap{max-width:1040px;margin:0 auto;padding:16px}
+  /* ---- disclaimer bar ---- */
+  .fun-bar{
+    display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;
+    background:linear-gradient(90deg, rgba(255,95,184,.16), rgba(106,166,255,.16));
+    border:1px solid var(--line);border-radius:12px;padding:9px 14px;margin:10px 0 16px;
+    font-size:13px;color:var(--pink2);font-weight:700;text-align:center;letter-spacing:.2px;
+  }
+  .fun-bar b{color:#fff}
+  /* ---- header ---- */
+  header{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--pink),var(--pink2));box-shadow:0 8px 24px rgba(255,95,184,.5)}
+  .logo svg{width:26px;height:26px}
+  .brand h1{font-size:20px;margin:0;line-height:1}
+  .brand small{color:var(--mut);font-weight:600;font-size:12px}
+  .wallet{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .bal{
+    display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);
+    padding:9px 14px;border-radius:13px;font-weight:800;box-shadow:var(--shadow)
+  }
+  .bal .coin{width:22px;height:22px}
+  .bal .num{font-variant-numeric:tabular-nums;font-size:17px}
+  .btn{
+    border:0;cursor:pointer;font-weight:800;font-family:inherit;color:#1a0f18;
+    background:linear-gradient(135deg,var(--pink),var(--pink2));padding:10px 16px;border-radius:12px;
+    box-shadow:0 8px 22px rgba(255,95,184,.38);transition:transform .08s ease, filter .15s ease;font-size:14px
+  }
+  .btn:hover{filter:brightness(1.06)} .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+  .btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+  .btn:disabled{opacity:.5;cursor:not-allowed;filter:none}
+  /* ---- tabs ---- */
+  .tabs{display:flex;gap:8px;margin:18px 0 14px;flex-wrap:wrap}
+  .tab{padding:9px 16px;border-radius:11px;background:var(--card);border:1px solid var(--line);
+    cursor:pointer;font-weight:800;color:var(--mut);font-size:14px}
+  .tab.on{color:#1a0f18;background:linear-gradient(135deg,var(--pink),var(--pink2));border-color:transparent}
+  .panel{display:none} .panel.on{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  /* ---- cases grid ---- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+  .case{
+    background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
+    border-radius:var(--r);padding:14px;text-align:center;box-shadow:var(--shadow);position:relative;overflow:hidden
+  }
+  .case::before{content:"";position:absolute;inset:-40% 30% auto -10%;height:120px;
+    background:radial-gradient(closest-side,rgba(255,95,184,.25),transparent);filter:blur(10px)}
+  .case .art{width:92px;height:92px;margin:4px auto 8px;position:relative;z-index:1}
+  .case h3{margin:2px 0 2px;font-size:15px;z-index:1;position:relative}
+  .case .price{color:var(--gold);font-weight:800;font-size:14px;z-index:1;position:relative;display:flex;gap:5px;align-items:center;justify-content:center}
+  .case .price .coin{width:16px;height:16px}
+  .case .acts{display:flex;gap:7px;margin-top:11px;z-index:1;position:relative}
+  .case .acts .btn{flex:1}
+  /* ---- opener modal ---- */
+  .scrim{position:fixed;inset:0;background:rgba(5,6,16,.72);backdrop-filter:blur(4px);
+    display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .scrim.on{display:flex}
+  .modal{width:min(720px,100%);background:linear-gradient(180deg,var(--card),var(--bg2));
+    border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow);position:relative}
+  .modal h2{margin:2px 0 4px;font-size:18px}
+  .modal .sub{color:var(--mut);font-size:13px;margin-bottom:12px}
+  .close{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);
+    background:var(--card2);color:var(--ink);cursor:pointer;font-size:18px;font-weight:800}
+  /* reel */
+  .reelbox{position:relative;height:118px;border-radius:14px;overflow:hidden;border:1px solid var(--line);
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 2px,transparent 2px 4px),var(--bg)}
+  .reelbox .pointer{position:absolute;left:50%;top:0;bottom:0;width:3px;transform:translateX(-50%);
+    background:linear-gradient(var(--pink),var(--pink2));box-shadow:0 0 14px var(--pink);z-index:3;border-radius:3px}
+  .reel{display:flex;gap:10px;padding:12px;height:100%;align-items:center;will-change:transform}
+  .slot{flex:0 0 96px;height:92px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;
+    background:var(--card2);position:relative}
+  .slot .art{width:64px;height:64px}
+  .slot .tag{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:10px;font-weight:800;color:var(--mut)}
+  .slot.rare-common{box-shadow:inset 0 0 0 2px var(--c-common)}
+  .slot.rare-rare{box-shadow:inset 0 0 0 2px var(--c-rare)}
+  .slot.rare-epic{box-shadow:inset 0 0 0 2px var(--c-epic)}
+  .slot.rare-legend{box-shadow:inset 0 0 0 2px var(--c-legend)}
+  .slot.rare-mythic{box-shadow:inset 0 0 0 2px var(--c-mythic)}
+  .result{margin-top:14px;text-align:center;min-height:30px}
+  .result .won{font-size:18px;font-weight:900}
+  .result .coin{width:18px;height:18px;vertical-align:-3px}
+  /* ---- battle ---- */
+  .battlesetup{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;background:var(--card);
+    border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:12px;color:var(--mut);font-weight:700}
+  select,input[type=number]{background:var(--bg);border:1px solid var(--line);color:var(--ink);
+    border-radius:10px;padding:9px 11px;font-weight:700;font-family:inherit;font-size:14px}
+  .arena{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  .player{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
+    border-radius:var(--r);padding:12px;box-shadow:var(--shadow);position:relative;transition:box-shadow .2s}
+  .player.win{box-shadow:0 0 0 2px var(--green),0 18px 50px rgba(58,214,160,.35)}
+  .player.lose{opacity:.75}
+  .player .who{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;margin-bottom:8px}
+  .player .av{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--blue),#8ab6ff);font-size:14px}
+  .player.me .av{background:linear-gradient(135deg,var(--pink),var(--pink2))}
+  .player .mini{height:72px;border-radius:10px;border:1px solid var(--line);overflow:hidden;background:var(--bg);position:relative}
+  .player .mini .reel{padding:8px;gap:6px}
+  .player .mini .slot{flex:0 0 58px;height:56px}
+  .player .mini .slot .art{width:38px;height:38px}
+  .player .mini .slot .tag{display:none}
+  .player .mini .pointer{width:2px}
+  .player .total{margin-top:9px;font-weight:900;display:flex;align-items:center;gap:6px;justify-content:center}
+  .player .total .coin{width:16px;height:16px}
+  .player .pulls{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px;justify-content:center}
+  .player .pulls .p{width:26px;height:26px;border-radius:7px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center}
+  .player .pulls .p svg{width:18px;height:18px}
+  .crown{position:absolute;top:-10px;right:-6px;font-size:22px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4));display:none}
+  .player.win .crown{display:block;animation:pop .4s ease}
+  @keyframes pop{0%{transform:scale(0) rotate(-20deg)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+  /* ---- fairness / history ---- */
+  .list{display:flex;flex-direction:column;gap:8px}
+  .row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
+    border-radius:12px;padding:10px 12px;font-size:13px}
+  .row .art{width:30px;height:30px}
+  .row .grow{flex:1}
+  .muted{color:var(--mut)}
+  .pill{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;border:1px solid var(--line)}
+  .pill.common{color:var(--c-common)} .pill.rare{color:var(--c-rare)} .pill.epic{color:var(--c-epic)}
+  .pill.legend{color:var(--c-legend)} .pill.mythic{color:var(--c-mythic)}
+  footer{margin:26px 0 16px;color:var(--mut);font-size:12px;text-align:center;line-height:1.7}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);opacity:0;
+    background:var(--card2);border:1px solid var(--line);padding:11px 18px;border-radius:12px;font-weight:800;
+    box-shadow:var(--shadow);z-index:80;transition:all .25s ease;pointer-events:none}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:70;display:none}
+  @media (max-width:560px){ .brand h1{font-size:17px} .wrap{padding:12px} }
+</style>
+</head>
+<body>
+<canvas class="confetti"></canvas>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 6.6L21 9l-5 4.2L17.6 20 12 16.4 6.4 20 8 13.2 3 9l6.6-.4z" fill="#fff"/></svg>
+      </div>
+      <div>
+        <h1>Case Battles <span style="color:var(--pink)">·</span> For Fun</h1>
+        <small>Sanal jeton · gerçek değeri yok</small>
+      </div>
+    </div>
+    <div class="wallet">
+      <div class="bal"><span class="coin" id="coinIco"></span><span class="num" id="bal">0</span><span class="muted" style="font-size:12px;font-weight:700">fun</span></div>
+      <button class="btn sm" id="claimBtn">Bedava jeton al</button>
+    </div>
+  </header>
+
+  <div class="fun-bar">
+    <span>🎈</span>
+    <span>Bu bir <b>eğlence</b> oyunudur. Jetonların <b>gerçek bir karşılığı yoktur</b>; çekilemez, yatırılamaz, satın alınamaz, takas edilemez. Para kazanılmaz/kaybedilmez.</span>
+  </div>
+
+  <div class="tabs">
+    <div class="tab on" data-tab="cases">Kasalar</div>
+    <div class="tab" data-tab="battle">Case Battle</div>
+    <div class="tab" data-tab="history">Geçmiş</div>
+    <div class="tab" data-tab="fair">Nasıl çalışır</div>
+  </div>
+
+  <!-- CASES -->
+  <section class="panel on" id="panel-cases">
+    <div class="grid" id="caseGrid"></div>
+  </section>
+
+  <!-- BATTLE -->
+  <section class="panel" id="panel-battle">
+    <div class="battlesetup">
+      <div class="field">
+        <label>Kasa</label>
+        <select id="bCase"></select>
+      </div>
+      <div class="field">
+        <label>Oyuncu (sen + botlar)</label>
+        <select id="bPlayers">
+          <option value="2">2 (1v1)</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Tur (kasa sayısı)</label>
+        <select id="bRounds">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3" selected>3</option>
+          <option value="4">4</option>
+          <option value="6">6</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>&nbsp;</label>
+        <button class="btn" id="bStart">Battle başlat</button>
+      </div>
+      <div class="field" style="margin-left:auto;text-align:right">
+        <label>Senin maliyetin</label>
+        <div style="font-weight:900;color:var(--gold)" id="bCost">0 fun</div>
+      </div>
+    </div>
+    <div class="arena" id="arena"></div>
+    <p class="muted" style="font-size:12.5px;margin-top:12px">
+      Kurallar: her oyuncu aynı kasaları açar, en yüksek toplam değere ulaşan <b>tüm açılan jeton değerini</b> kazanır (eğlence için).
+      Botlar bedavadır; sen sadece kendi girişini ödersin. Beraberlikte pot paylaşılır.
+    </p>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="panel" id="panel-history">
+    <div class="list" id="histList"></div>
+  </section>
+
+  <!-- FAIR -->
+  <section class="panel" id="panel-fair">
+    <div class="row" style="display:block">
+      <h3 style="margin:2px 0 8px">Bu oyun nasıl çalışıyor?</h3>
+      <p class="muted" style="font-size:13.5px;line-height:1.8;margin:0">
+        • Her şey <b>senin tarayıcında</b> çalışır. Sunucu yok, hesap yok, giriş yok.<br>
+        • Jetonların <b>tek yeri bu cihazdaki tarayıcı hafızası</b> (localStorage). Başka hiçbir yere gitmez.<br>
+        • Jetonun <b>gerçek bir değeri yoktur</b>: alınamaz, satılamaz, çekilemez, yatırılamaz, takas edilemez.<br>
+        • Bittiğinde “Bedava jeton al” ile istediğin kadar yenisini alabilirsin — bu yüzden kaybetmek diye bir şey yok.<br>
+        • Kasa açılışları <b>tarayıcıdaki RNG</b> ile belirlenir; her öğenin sabit bir olasılığı vardır (aşağıda).<br>
+        • Verini sıfırlamak istersen aşağıdaki butonu kullan.
+      </p>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn ghost sm" id="resetBtn">Veriyi sıfırla</button>
+        <button class="btn ghost sm" id="oddsBtn">Tüm olasılıkları göster</button>
+      </div>
+      <div id="oddsBox" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <footer>
+    Case Battles — sadece eğlence için. Gerçek para, gerçek pet veya gerçek eşya içermez.<br>
+    Jetonlar sanaldır ve hiçbir koşulda nakde/eşyaya çevrilemez.
+  </footer>
+</div>
+
+<!-- OPENER MODAL -->
+<div class="scrim" id="scrim">
+  <div class="modal">
+    <button class="close" id="mClose">×</button>
+    <h2 id="mTitle">Kasa</h2>
+    <div class="sub" id="mSub"></div>
+    <div class="reelbox"><div class="pointer"></div><div class="reel" id="reel"></div></div>
+    <div class="result" id="mResult"></div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+      <button class="btn" id="mAgain">Tekrar aç</button>
+      <button class="btn ghost" id="mClose2">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   Case Battles — FOR FUN ONLY
+   100% client-side. No server, no accounts, no deposit/withdraw,
+   no purchase, no cash-out. Tokens are a localStorage number with
+   NO real-world value. A free faucet keeps the game endless.
+   ============================================================ */
+(function(){
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+  const fmt = n => Math.round(n).toLocaleString('tr-TR');
+
+  /* ---------- drawn icons (no external images) ---------- */
+  const ICONS = {
+    cat:   '<path d="M4 9l2-5 4 3h4l4-3 2 5v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="CLR"/><circle cx="9.5" cy="12" r="1.1" fill="#101225"/><circle cx="14.5" cy="12" r="1.1" fill="#101225"/>',
+    dog:   '<path d="M5 8c0-2 2-3 3-2l2 1h4l2-1c1-1 3 0 3 2v8a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z" fill="CLR"/><circle cx="9.5" cy="12" r="1.1" fill="#101225"/><circle cx="14.5" cy="12" r="1.1" fill="#101225"/><path d="M11 15h2l-1 1.5z" fill="#101225"/>',
+    drag:  '<path d="M12 3l3 3 4-1-2 4 3 3-4 1 1 4-5-2-5 2 1-4-4-1 3-3-2-4 4 1z" fill="CLR"/><circle cx="12" cy="12" r="2" fill="#101225"/>',
+    uni:   '<path d="M6 20c0-5 3-9 6-9s6 4 6 9z" fill="CLR"/><path d="M12 11l1-7 2 2z" fill="#fff8"/><circle cx="12" cy="15" r="1.3" fill="#101225"/>',
+    bird:  '<path d="M4 13c3-6 8-7 12-5 2 1 4 1 4 1-1 2-3 3-3 3 1 3-1 6-5 6-5 0-8-3-8-6z" fill="CLR"/><circle cx="15" cy="11" r="1" fill="#101225"/>',
+    fox:   '<path d="M4 6l5 3h6l5-3-2 8c0 4-3 7-6 7s-6-3-6-7z" fill="CLR"/><circle cx="9.5" cy="12" r="1" fill="#101225"/><circle cx="14.5" cy="12" r="1" fill="#101225"/>',
+    bear:  '<circle cx="7" cy="7" r="2.3" fill="CLR"/><circle cx="17" cy="7" r="2.3" fill="CLR"/><path d="M5 13a7 6 0 0 1 14 0v1a6 6 0 0 1-14 0z" fill="CLR"/><circle cx="10" cy="13" r="1" fill="#101225"/><circle cx="14" cy="13" r="1" fill="#101225"/>',
+    gem:   '<path d="M6 4h12l3 5-9 11L3 9z" fill="CLR"/><path d="M6 4l6 16L3 9zM18 4l-6 16 9-11z" fill="#ffffff33"/>',
+    star:  '<path d="M12 2l2.6 6.9L22 9.3l-5.4 4.6L18.2 21 12 17.2 5.8 21l1.6-7.1L2 9.3l7.4-.4z" fill="CLR"/>',
+    crown: '<path d="M4 8l4 4 4-6 4 6 4-4v10H4z" fill="CLR"/><circle cx="4" cy="8" r="1.6" fill="CLR"/><circle cx="20" cy="8" r="1.6" fill="CLR"/><circle cx="12" cy="6" r="1.6" fill="CLR"/>',
+    ghost: '<path d="M5 11a7 7 0 0 1 14 0v9l-2.3-1.8L14 20l-2-2-2 2-2.7-1.8L5 20z" fill="CLR"/><circle cx="9.5" cy="11" r="1.2" fill="#101225"/><circle cx="14.5" cy="11" r="1.2" fill="#101225"/>',
+    coin:  '<circle cx="12" cy="12" r="10" fill="#ffd25f"/><circle cx="12" cy="12" r="7.3" fill="#f6b63c"/><path d="M12 7.5v9M9.5 9.5h4a1.8 1.8 0 0 1 0 3.6H10a1.8 1.8 0 0 0 0 3.6h4" stroke="#8a5a12" stroke-width="1.4" fill="none" stroke-linecap="round"/>'
+  };
+  function icon(name, color, cls){
+    const body = (ICONS[name]||ICONS.star).replace(/CLR/g, color||'#fff');
+    return `<svg class="art ${cls||''}" viewBox="0 0 24 24" fill="none">${body}</svg>`;
+  }
+  const coinSVG = `<svg viewBox="0 0 24 24">${ICONS.coin}</svg>`;
+
+  /* ---------- rarity ---------- */
+  const RAR = {
+    common:{name:'Common', clr:'#8a93c2', label:'common'},
+    rare:  {name:'Rare',   clr:'#4f8bff', label:'rare'},
+    epic:  {name:'Epic',   clr:'#b06bff', label:'epic'},
+    legend:{name:'Legend', clr:'#ffb13d', label:'legend'},
+    mythic:{name:'Mythic', clr:'#ff4f8b', label:'mythic'}
+  };
+
+  /* ---------- items (purely fictional "pets" with fun values) ---------- */
+  // weight = relative chance; value = fun tokens awarded
+  const I = (icon,rar,name,val,weight)=>({icon,rar,name,val,weight});
+  const CASES = [
+    {
+      id:'starter', name:'Starter Case', price:100, color:'#4f8bff',
+      art:icon('cat','#6aa6ff'),
+      items:[
+        I('cat','common','Kedi',40,46), I('dog','common','Köpek',60,30),
+        I('bird','rare','Kuş',160,14), I('fox','rare','Tilki',240,6),
+        I('bear','epic','Ayı',600,3), I('uni','legend','Unicorn',1800,0.9),
+        I('star','mythic','Yıldız',6000,0.1)
+      ]
+    },
+    {
+      id:'pet', name:'Pet Case', price:500, color:'#b06bff',
+      art:icon('fox','#c08bff'),
+      items:[
+        I('dog','common','Köpek',200,42), I('cat','common','Kedi',260,26),
+        I('fox','rare','Tilki',700,16), I('bird','rare','Kuş',900,8),
+        I('bear','epic','Ayı',2200,5), I('drag','legend','Ejderha',7000,2.6),
+        I('uni','mythic','Unicorn',24000,0.4)
+      ]
+    },
+    {
+      id:'dragon', name:'Dragon Case', price:2000, color:'#ffb13d',
+      art:icon('drag','#ffcf5f'),
+      items:[
+        I('fox','common','Tilki',800,40), I('bear','common','Ayı',1100,27),
+        I('bird','rare','Kuş',2600,17), I('drag','epic','Ejderha',6000,9),
+        I('uni','legend','Unicorn',18000,5.4), I('crown','legend','Taç',30000,1.3),
+        I('gem','mythic','Elmas',95000,0.3)
+      ]
+    },
+    {
+      id:'mythic', name:'Mythic Case', price:8000, color:'#ff4f8b',
+      art:icon('gem','#ff7fb0'),
+      items:[
+        I('drag','rare','Ejderha',5000,40), I('uni','rare','Unicorn',8000,28),
+        I('crown','epic','Taç',22000,18), I('ghost','epic','Hayalet',30000,8),
+        I('gem','legend','Elmas',70000,4.6), I('star','legend','Yıldız',120000,1.1),
+        I('star','mythic','Kozmik Yıldız',420000,0.3)
+      ]
+    }
+  ];
+  const caseById = id => CASES.find(c=>c.id===id);
+
+  /* weighted pick */
+  function roll(items){
+    const tot = items.reduce((s,i)=>s+i.weight,0);
+    let r = Math.random()*tot;
+    for(const it of items){ if((r-=it.weight)<=0) return it; }
+    return items[items.length-1];
+  }
+  function odds(items){
+    const tot = items.reduce((s,i)=>s+i.weight,0);
+    return items.map(i=>({...i, pct:(i.weight/tot*100)}));
+  }
+
+  /* ---------- wallet (localStorage, no value) ---------- */
+  const KEY='cb_fun_v1';
+  const DEFAULT={bal:5000, hist:[], lastClaim:0};
+  function load(){ try{ return Object.assign({},DEFAULT,JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){ return {...DEFAULT}; } }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+  let state = load();
+
+  function setBal(n){ state.bal=Math.max(0,Math.round(n)); renderBal(); save(); }
+  function renderBal(){ $('#bal').textContent = fmt(state.bal); }
+  function addHist(entry){ state.hist.unshift(entry); if(state.hist.length>60) state.hist.length=60; save(); renderHist(); }
+
+  $('#coinIco').innerHTML = coinSVG;
+
+  /* ---------- toast ---------- */
+  let toTimer;
+  function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toTimer); toTimer=setTimeout(()=>t.classList.remove('on'),1800); }
+
+  /* ---------- faucet ---------- */
+  const CLAIM_AMT=2500, CLAIM_CD=0; // instant & endless; it's for fun
+  $('#claimBtn').onclick=()=>{ setBal(state.bal+CLAIM_AMT); toast('+'+fmt(CLAIM_AMT)+' fun jeton (bedava)'); confetti(18); };
+
+  /* ---------- tabs ---------- */
+  $$('.tab').forEach(t=>t.onclick=()=>{
+    $$('.tab').forEach(x=>x.classList.remove('on')); t.classList.add('on');
+    $$('.panel').forEach(p=>p.classList.remove('on')); $('#panel-'+t.dataset.tab).classList.add('on');
+    if(t.dataset.tab==='history') renderHist();
+  });
+
+  /* ---------- render cases ---------- */
+  function renderCases(){
+    $('#caseGrid').innerHTML = CASES.map(c=>`
+      <div class="case">
+        <div class="art">${c.art}</div>
+        <h3>${c.name}</h3>
+        <div class="price"><span class="coin">${coinSVG}</span>${fmt(c.price)}</div>
+        <div class="acts">
+          <button class="btn sm" data-open="${c.id}">Aç</button>
+          <button class="btn ghost sm" data-open5="${c.id}">×5</button>
+        </div>
+      </div>`).join('');
+    $$('[data-open]').forEach(b=>b.onclick=()=>openCase(caseById(b.dataset.open),1));
+    $$('[data-open5]').forEach(b=>b.onclick=()=>openCase(caseById(b.dataset.open5),5));
+  }
+
+  /* ---------- reel builder ---------- */
+  const SLOT_W=96+10; // slot flex-basis + gap (cases modal)
+  function buildReel(reelEl, cse, winnerIdx, slotW){
+    const w = slotW || SLOT_W;
+    const N=50; const items=[];
+    for(let i=0;i<N;i++) items.push(roll(cse.items));
+    // ensure the winner lands under the pointer at a known index
+    const landAt = 42;
+    items[landAt] = cse.items[winnerIdx];
+    reelEl.innerHTML = items.map(it=>`
+      <div class="slot rare-${it.rar}">${icon(it.icon, RAR[it.rar].clr)}<span class="tag">${fmt(it.val)}</span></div>`).join('');
+    return {landAt, w};
+  }
+  function spin(reelEl, landAt, w, dur, cb){
+    const box = reelEl.parentElement.clientWidth;
+    const target = -(landAt*w) + (box/2) - (w/2) + (Math.random()*40-20);
+    reelEl.style.transition='none'; reelEl.style.transform='translateX(0)';
+    void reelEl.offsetWidth;
+    reelEl.style.transition=`transform ${dur}ms cubic-bezier(.12,.62,.16,1)`;
+    reelEl.style.transform=`translateX(${target}px)`;
+    setTimeout(cb, dur+40);
+  }
+
+  /* ---------- single case opener ---------- */
+  let curCase=null;
+  function openCase(cse, times){
+    if(state.bal < cse.price){ toast('Jeton yetersiz — "Bedava jeton al"a bas'); return; }
+    curCase=cse;
+    $('#mTitle').textContent=cse.name+(times>1?` ×${times}`:'');
+    $('#mSub').innerHTML=`Maliyet: <b style="color:var(--gold)">${fmt(cse.price*times)} fun</b> · sadece eğlence`;
+    $('#mResult').innerHTML='';
+    $('#scrim').classList.add('on');
+    runOpen(cse, times);
+  }
+  function runOpen(cse, times){
+    setBal(state.bal - cse.price*times);
+    const won = cse.items.indexOf(roll(cse.items)); // first result drives the reel
+    const winner = roll(cse.items);
+    const wIdx = cse.items.indexOf(winner);
+    const {landAt,w}=buildReel($('#reel'), cse, wIdx);
+    $('#mAgain').disabled=true;
+    spin($('#reel'), landAt, w, 4200, ()=>{
+      let total=winner.val;
+      let extra=[winner];
+      // for ×N, resolve the rest instantly and sum
+      for(let k=1;k<times;k++){ const x=roll(cse.items); total+=x.val; extra.push(x); }
+      setBal(state.bal+total);
+      const net=total-cse.price*times;
+      $('#mResult').innerHTML =
+        `<div class="won" style="color:${RAR[winner.rar].clr}">${icon(winner.icon,RAR[winner.rar].clr)} ${winner.name} — <span class="coin">${coinSVG}</span>${fmt(winner.val)}</div>`+
+        (times>1?`<div class="muted" style="margin-top:4px">Toplam ${times} kasa: <b>${fmt(total)}</b> fun</div>`:'')+
+        `<div class="muted" style="margin-top:4px">Net: <b style="color:${net>=0?'var(--green)':'var(--red)'}">${net>=0?'+':''}${fmt(net)}</b> fun</div>`;
+      addHist({t:Date.now(), type:'case', name:cse.name, icon:winner.icon, rar:winner.rar, item:winner.name, val:total, net});
+      if(['legend','mythic'].includes(winner.rar)) confetti(winner.rar==='mythic'?80:40);
+      $('#mAgain').disabled=false;
+    });
+  }
+  $('#mAgain').onclick=()=>{ if(curCase) runOpen(curCase,1); };
+  $('#mClose').onclick=$('#mClose2').onclick=()=>$('#scrim').classList.remove('on');
+  $('#scrim').onclick=e=>{ if(e.target===$('#scrim')) $('#scrim').classList.remove('on'); };
+
+  /* ---------- battle ---------- */
+  const BOT_NAMES=['Bot Ayşe','Bot Mert','Bot Zeynep','Bot Can','Bot Efe','Bot Deniz'];
+  function fillBattleSelects(){
+    $('#bCase').innerHTML = CASES.map(c=>`<option value="${c.id}">${c.name} · ${fmt(c.price)} fun</option>`).join('');
+    updateCost();
+  }
+  function updateCost(){
+    const cse=caseById($('#bCase').value); const rounds=+$('#bRounds').value;
+    $('#bCost').textContent = fmt(cse.price*rounds)+' fun';
+  }
+  $('#bCase').onchange=$('#bRounds').onchange=updateCost;
+
+  let battling=false;
+  $('#bStart').onclick=async ()=>{
+    if(battling) return;
+    const cse=caseById($('#bCase').value);
+    const nPlayers=+$('#bPlayers').value, rounds=+$('#bRounds').value;
+    const myCost=cse.price*rounds;
+    if(state.bal<myCost){ toast('Jeton yetersiz — "Bedava jeton al"a bas'); return; }
+    battling=true; $('#bStart').disabled=true;
+    setBal(state.bal-myCost);
+
+    // build players
+    const names=[...BOT_NAMES].sort(()=>Math.random()-.5);
+    const players=[{me:true,name:'Sen',av:'★',total:0,pulls:[]}];
+    for(let i=1;i<nPlayers;i++) players.push({me:false,name:names[i-1],av:'🤖',total:0,pulls:[]});
+
+    // render arena
+    $('#arena').innerHTML = players.map((p,i)=>`
+      <div class="player ${p.me?'me':''}" id="pl-${i}">
+        <div class="crown">👑</div>
+        <div class="who"><span class="av">${p.av}</span>${p.name}</div>
+        <div class="mini"><div class="pointer"></div><div class="reel" id="reel-${i}"></div></div>
+        <div class="pulls" id="pulls-${i}"></div>
+        <div class="total"><span class="coin">${coinSVG}</span><span id="tot-${i}">0</span></div>
+      </div>`).join('');
+
+    // play rounds
+    for(let r=0;r<rounds;r++){
+      await Promise.all(players.map((p,i)=>playRound(cse,p,i)));
+    }
+
+    // decide winner
+    const max=Math.max(...players.map(p=>p.total));
+    const winners=players.map((p,i)=>({p,i})).filter(o=>o.p.total===max);
+    const pot=players.reduce((s,p)=>s+p.total,0);
+    const share=Math.round(pot/winners.length);
+    players.forEach((p,i)=>{
+      const el=$('#pl-'+i);
+      if(p.total===max) el.classList.add('win'); else el.classList.add('lose');
+    });
+    const iWon = winners.some(w=>w.p.me);
+    if(iWon){ setBal(state.bal+share); confetti(60); toast('Kazandın! +'+fmt(share)+' fun'); }
+    else toast('Bu sefer bot kazandı — tekrar dene');
+
+    addHist({t:Date.now(), type:'battle', name:cse.name,
+      item:`${nPlayers} oyuncu · ${rounds} tur`, icon:'crown',
+      rar: iWon?'legend':'common',
+      val: iWon?share:0, net: iWon? (share-myCost) : (-myCost)});
+
+    battling=false; $('#bStart').disabled=false;
+  };
+
+  function playRound(cse, player, idx){
+    return new Promise(res=>{
+      const winner=roll(cse.items);
+      const wIdx=cse.items.indexOf(winner);
+      const slotW=58+6;
+      const {landAt,w}=buildReel($('#reel-'+idx), cse, wIdx, slotW);
+      spin($('#reel-'+idx), landAt, w, 2600+Math.random()*500, ()=>{
+        player.total+=winner.val; player.pulls.push(winner);
+        $('#tot-'+idx).textContent=fmt(player.total);
+        const pullsEl=$('#pulls-'+idx);
+        const d=document.createElement('div'); d.className='p';
+        d.innerHTML=icon(winner.icon,RAR[winner.rar].clr); d.title=`${winner.name} · ${fmt(winner.val)}`;
+        pullsEl.appendChild(d);
+        res();
+      });
+    });
+  }
+
+  /* ---------- history ---------- */
+  function renderHist(){
+    if(!state.hist.length){ $('#histList').innerHTML='<div class="row muted">Henüz kayıt yok. Bir kasa aç!</div>'; return; }
+    $('#histList').innerHTML = state.hist.map(h=>{
+      const net=h.net||0;
+      return `<div class="row">
+        ${icon(h.icon||'star', RAR[h.rar]?RAR[h.rar].clr:'#fff')}
+        <div class="grow">
+          <div><b>${h.name}</b> <span class="pill ${h.rar||'common'}">${h.item||''}</span></div>
+          <div class="muted" style="font-size:11.5px">${new Date(h.t).toLocaleString('tr-TR')} · ${h.type==='battle'?'Battle':'Kasa'}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-weight:900"><span class="coin" style="width:14px;height:14px;display:inline-block;vertical-align:-2px">${coinSVG}</span> ${fmt(h.val)}</div>
+          <div class="muted" style="font-size:11.5px;color:${net>=0?'var(--green)':'var(--red)'}">${net>=0?'+':''}${fmt(net)} net</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  /* ---------- odds table ---------- */
+  $('#oddsBtn').onclick=()=>{
+    $('#oddsBox').innerHTML = CASES.map(c=>`
+      <div class="row" style="display:block">
+        <div style="font-weight:900;margin-bottom:6px">${c.name} <span class="muted">· ${fmt(c.price)} fun</span></div>
+        ${odds(c.items).map(o=>`<div style="display:flex;align-items:center;gap:8px;font-size:12.5px;padding:2px 0">
+          ${icon(o.icon,RAR[o.rar].clr)}
+          <span style="flex:1">${o.name} <span class="pill ${o.rar}">${RAR[o.rar].name}</span></span>
+          <span class="muted">${fmt(o.val)} fun</span>
+          <span style="font-weight:800;width:62px;text-align:right">${o.pct.toFixed(o.pct<1?2:1)}%</span>
+        </div>`).join('')}
+      </div>`).join('');
+  };
+
+  /* ---------- reset ---------- */
+  $('#resetBtn').onclick=()=>{
+    if(confirm('Tüm fun jetonların ve geçmişin silinecek. Emin misin?')){
+      state={...DEFAULT}; save(); renderBal(); renderHist();
+      toast('Sıfırlandı — başlangıç bakiyesi yüklendi');
+    }
+  };
+
+  /* ---------- confetti ---------- */
+  const cvs=$('.confetti'), ctx=cvs.getContext('2d'); let parts=[], raf=null;
+  function sizeCvs(){ cvs.width=innerWidth; cvs.height=innerHeight; }
+  addEventListener('resize',sizeCvs); sizeCvs();
+  function confetti(n){
+    cvs.style.display='block'; sizeCvs();
+    const cols=['#ff5fb8','#ffd25f','#6aa6ff','#3ad6a0','#b06bff'];
+    for(let i=0;i<n;i++) parts.push({x:innerWidth/2+(Math.random()*200-100),y:innerHeight*0.35,
+      vx:(Math.random()*2-1)*6, vy:-(Math.random()*8+4), g:0.3+Math.random()*0.2,
+      s:5+Math.random()*6, c:cols[(Math.random()*cols.length)|0], r:Math.random()*6, vr:Math.random()*0.4-0.2, life:60+Math.random()*40});
+    if(!raf) tick();
+  }
+  function tick(){
+    ctx.clearRect(0,0,cvs.width,cvs.height);
+    parts.forEach(p=>{ p.vy+=p.g; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr; p.life--;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle=p.c; ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*0.6); ctx.restore(); });
+    parts=parts.filter(p=>p.life>0 && p.y<cvs.height+30);
+    if(parts.length) raf=requestAnimationFrame(tick); else { raf=null; cvs.style.display='none'; }
+  }
+
+  /* ---------- init ---------- */
+  renderBal(); renderCases(); fillBattleSelects(); renderHist();
+})();
+</script>
+</body>
+</html>
